@@ -142,9 +142,6 @@ textarea.msg{min-height:120px;margin-top:8px;font-size:15px}
         <p class="hint" id="names-hint"></p>
         <label for="date">Día de la entrega</label>
         <input id="date" type="date">
-        <label for="link">Enlace de esta página</label>
-        <input id="link" type="url" placeholder="https://is.gd/enemigo_invisible">
-        <p class="hint">Va dentro del mensaje que mandas a cada uno. Ya viene puesto el enlace corto de la página.</p>
         <div class="err" id="org-err" role="alert"></div>
         <button class="go" type="submit" id="draw">Hacer el sorteo</button>
       </form>
@@ -242,7 +239,7 @@ function decode(code) {
 const SAMPLE = "Adán\nCordero\nJulián\nHugo\nMatthew\nJuan\nJavi";
 const LS = "enemigo-invisible:org";
 const LINK = "https://is.gd/enemigo_invisible";
-let S = { names: SAMPLE, date: "", link: "", draw: null };
+let S = { names: SAMPLE, date: "", draw: null };
 
 function parseNames(t) { return t.split(/[\n,]/).map(s => s.trim().replace(/\|/g, "")).filter(Boolean); }
 function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
@@ -253,7 +250,7 @@ function fmtDate(d) {
 }
 function message(p) {
   const lines = [`Hola ${p.n}: ya está hecho el sorteo del Enemigo Invisible.`,
-    `Entra en ${S.link || "la página del sorteo"}, pulsa «Descubrir mi enemigo» y escribe tu código: ${p.c}`,
+    `Entra en ${LINK}, pulsa «Descubrir mi enemigo» y escribe tu código: ${p.c}`,
     "No se lo enseñes a nadie."];
   if (S.date) lines.push(`Entrega: ${fmtDate(S.date)}.`);
   lines.push("Que sea horrible, pero con gracia.");
@@ -333,9 +330,8 @@ function start(data) {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) {}
   Object.assign(S, saved || {}, data && data.names !== undefined ? data : {});
-  if (!S.link) S.link = LINK;
-  $("names").value = S.names; $("date").value = S.date; $("link").value = S.link;
-  for (const id of ["names", "date", "link"]) $(id).addEventListener("input", () => { S[id] = $(id).value; save(); if (id === "names") renderHint(); });
+  $("names").value = S.names; $("date").value = S.date;
+  for (const id of ["names", "date"]) $(id).addEventListener("input", () => { S[id] = $(id).value; save(); if (id === "names") renderHint(); });
   $("f-org").addEventListener("submit", doDraw);
   $("res").addEventListener("click", onList);
   $("f-code").addEventListener("submit", reveal);
